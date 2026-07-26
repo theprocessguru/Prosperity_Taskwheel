@@ -1,0 +1,52 @@
+:root {
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #001848;
+  background-color: #f7f5f0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100svh;
+  background:
+    radial-gradient(
+      ellipse 70% 45% at 0% -5%,
+      rgba(132, 192, 48, 0.11),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 55% 40% at 100% 0%,
+      rgba(0, 96, 168, 0.09),
+      transparent
+    ),
+    #f7f5f0;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

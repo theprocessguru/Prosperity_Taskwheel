@@ -1,0 +1,134 @@
+.asana-lib {
+  background: #fff;
+  border: 1px solid rgba(236, 72, 153, 0.18);
+  border-radius: 16px;
+  padding: 0.85rem 1rem 1rem;
+  box-shadow: 0 6px 18px rgba(0, 24, 72, 0.05);
+}
+
+.asana-lib-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.asana-lib-head h2 {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9d174d;
+}
+
+.asana-lib-count {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #9d174d;
+  background: #fce7f3;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0 0.4rem;
+}
+
+.asana-lib-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #5a6578;
+  line-height: 1.4;
+}
+
+.asana-lib ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.asana-lib li {
+  display: flex;
+  gap: 0.35rem;
+  align-items: stretch;
+}
+
+.asana-lib-open {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.55rem;
+  border-radius: 10px;
+  background: #fce7f3;
+  color: #9d174d;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.asana-lib-open:hover {
+  background: #fbcfe8;
+}
+
+.asana-lib-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+  text-align: left;
+  border: 1px solid rgba(0, 24, 72, 0.08);
+  background: #fafaf8;
+  border-radius: 10px;
+  padding: 0.45rem 0.55rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.asana-lib-item:hover {
+  border-color: rgba(236, 72, 153, 0.35);
+  background: #fdf2f8;
+}
+
+.asana-lib-kind {
+  flex-shrink: 0;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #9d174d;
+  margin-top: 0.15rem;
+}
+
+.asana-lib-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.asana-lib-process {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #001848;
+  line-height: 1.25;
+}
+
+.asana-lib-wheel {
+  font-size: 0.75rem;
+  color: #5a6578;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

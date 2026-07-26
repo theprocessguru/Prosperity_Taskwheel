@@ -1,0 +1,250 @@
+.canvas-shell {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wheel-canvas {
+  width: 100%;
+  height: auto;
+  max-height: min(68vh, 560px);
+  filter: drop-shadow(0 16px 36px rgba(0, 24, 72, 0.12));
+  touch-action: manipulation;
+}
+
+.guide-ring {
+  stroke: rgba(0, 24, 72, 0.08);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 8;
+}
+
+.spoke {
+  stroke: rgba(0, 24, 72, 0.12);
+  stroke-width: 2;
+}
+
+.spoke.is-hot {
+  stroke: rgba(132, 192, 48, 0.55);
+  stroke-width: 2.5;
+}
+
+.node-body {
+  transition: filter 0.12s ease, stroke-width 0.12s ease;
+}
+
+.child-node:hover .node-body {
+  filter: brightness(1.08);
+}
+
+.child-node.is-selected .node-body {
+  filter: brightness(1.05);
+}
+
+.child-node.is-complete .node-body {
+  opacity: 0.72;
+}
+
+.child-node.is-drop .node-body {
+  stroke: #84c030 !important;
+  stroke-width: 4 !important;
+  filter: brightness(1.12);
+}
+
+.child-node.is-dragging {
+  opacity: 0.4;
+}
+
+.node-text {
+  fill: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.badge-bg {
+  fill: #001848;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.badge-text {
+  fill: #84c030;
+  font-size: 10px;
+  font-weight: 800;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.asana-badge-bg {
+  fill: #f472b6;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.asana-badge-text {
+  fill: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.centre-ring {
+  fill: none;
+  stroke: rgba(132, 192, 48, 0.35);
+  stroke-width: 2;
+}
+
+.centre-body {
+  transition: stroke 0.15s ease;
+}
+
+.centre-node.is-selected .centre-body {
+  filter: drop-shadow(0 0 10px rgba(132, 192, 48, 0.45));
+}
+
+.centre-node.is-drop .centre-body {
+  stroke: #84c030 !important;
+  stroke-width: 7;
+}
+
+.centre-text {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.centre-meta {
+  fill: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  pointer-events: none;
+  letter-spacing: 0.02em;
+}
+
+.centre-blocked {
+  fill: #fbbf24;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  pointer-events: none;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.progress-track {
+  stroke: rgba(0, 24, 72, 0.12);
+  stroke-width: 4;
+}
+
+.centre-track {
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 5;
+}
+
+.progress-arc {
+  filter: drop-shadow(0 0 2px rgba(132, 192, 48, 0.45));
+}
+
+.progress-pct {
+  fill: rgba(255, 255, 255, 0.9);
+  font-size: 9px;
+  font-weight: 800;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.spoke-add {
+  stroke: rgba(132, 192, 48, 0.35);
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+}
+
+.add-node .add-body {
+  fill: rgba(132, 192, 48, 0.15);
+  stroke: #84c030;
+  stroke-width: 3;
+  stroke-dasharray: 5 4;
+  transition:
+    fill 0.12s ease,
+    stroke-width 0.12s ease;
+}
+
+.add-node:hover .add-body {
+  fill: rgba(132, 192, 48, 0.35);
+  stroke-width: 4;
+}
+
+.add-plus {
+  fill: #1f7d2a;
+  font-size: 28px;
+  font-weight: 800;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.add-caption {
+  fill: #1f7d2a;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  pointer-events: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.add-hit {
+  cursor: pointer !important;
+}
+
+.node-fo {
+  overflow: visible;
+}
+
+.node-hit {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  cursor: grab;
+  background: transparent;
+}
+
+.node-hit:active {
+  cursor: grabbing;
+}
+
+.centre-hit {
+  cursor: pointer;
+}
+
+.empty-wheel {
+  margin: 0;
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(220px, 70%);
+  text-align: center;
+  font-size: 0.88rem;
+  color: #5a6578;
+  pointer-events: none;
+}
+
+.canvas-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #5a6578;
+  text-align: center;
+  max-width: 28rem;
+  line-height: 1.35;
+}

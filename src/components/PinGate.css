@@ -1,0 +1,159 @@
+.pin-gate {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background:
+    radial-gradient(ellipse 70% 50% at 20% 0%, rgba(132, 192, 48, 0.15), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 10%, rgba(0, 96, 168, 0.12), transparent),
+    #f7f5f0;
+}
+
+.pin-card {
+  width: min(100%, 360px);
+  background: #001848;
+  color: #fff;
+  border-radius: 24px;
+  padding: 1.75rem 1.4rem 1.5rem;
+  box-shadow: 0 24px 48px rgba(0, 24, 72, 0.28);
+  text-align: center;
+}
+
+.pin-logo {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 36%, #001848 37%),
+    conic-gradient(#84c030 0 30%, #0060a8 30% 55%, #1f7d2a 55% 80%, #84c030 80%);
+  box-shadow: 0 0 0 3px rgba(132, 192, 48, 0.35);
+  margin-bottom: 0.75rem;
+}
+
+.pin-kicker {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #84c030;
+}
+
+.pin-card h1 {
+  margin: 0.35rem 0 0;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+}
+
+.pin-hint {
+  margin: 0.45rem 0 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.35;
+}
+
+.pin-display {
+  margin: 1.15rem 0 0.5rem;
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  letter-spacing: 0.2em;
+  font-size: 1.25rem;
+}
+
+.pin-placeholder {
+  color: rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.35em;
+}
+
+.pin-dots {
+  color: #84c030;
+  letter-spacing: 0.15em;
+}
+
+.pin-error {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: #fca5a5;
+}
+
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.pin-key {
+  aspect-ratio: 1.35;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.pin-key:hover:not(:disabled):not(.spacer) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.pin-key:active:not(:disabled):not(.spacer) {
+  background: rgba(132, 192, 48, 0.35);
+}
+
+.pin-key:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pin-key.spacer {
+  border: none;
+  background: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.pin-key.back {
+  font-size: 1.1rem;
+}
+
+.pin-enter {
+  width: 100%;
+  margin-top: 0.85rem;
+  border: none;
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  font: inherit;
+  font-weight: 850;
+  font-size: 1rem;
+  color: #001848;
+  background: #84c030;
+  cursor: pointer;
+}
+
+.pin-enter:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.pin-enter:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pin-foot {
+  margin: 1rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.4);
+}

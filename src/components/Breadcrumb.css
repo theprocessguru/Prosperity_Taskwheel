@@ -1,0 +1,96 @@
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.crumb-up,
+.crumb-root {
+  border: 1.5px solid rgba(0, 24, 72, 0.14);
+  background: #fff;
+  color: #001848;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumb-up:hover:not(:disabled),
+.crumb-root:hover {
+  border-color: #001848;
+}
+
+.crumb-up:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.crumb-root {
+  background: #f0f7e4;
+  border-color: rgba(132, 192, 48, 0.45);
+  color: #1f7d2a;
+}
+
+.crumb ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.crumb li {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.crumb .sep {
+  color: #94a3b8;
+  margin: 0 0.15rem;
+  font-weight: 600;
+}
+
+.crumb button {
+  border: none;
+  background: none;
+  color: #0060a8;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 0.15rem 0.25rem;
+  border-radius: 6px;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumb button:hover {
+  background: rgba(0, 96, 168, 0.08);
+}
+
+.crumb .current {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #001848;
+  padding: 0.15rem 0.25rem;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
