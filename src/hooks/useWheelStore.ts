@@ -11,7 +11,9 @@ import {
   getItem,
   hyperfocusSuggestions,
   isDescendantOf,
+  moveIdBefore,
   newId,
+  orderedNextItems,
   pathToItem,
   searchItems,
   stamp,
@@ -75,6 +77,7 @@ function load(): WheelItem[] {
 
 const CLIPBOARD_KEY = 'prosperity-taskwheel-clipboard-v1'
 const HYPERFOCUS_KEY = 'prosperity-taskwheel-hyperfocus-v1'
+const NEXT_ORDER_KEY = 'prosperity-taskwheel-next-order-v1'
 
 function loadClipboard(): ClipboardEntry[] {
   try {
@@ -98,11 +101,23 @@ function loadHyperfocus(): string[] {
   }
 }
 
+function loadNextOrder(): string[] {
+  try {
+    const raw = localStorage.getItem(NEXT_ORDER_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as string[]
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
 export function useWheelStore() {
   const [items, setItems] = useState<WheelItem[]>(load)
   const [clipboard, setClipboard] = useState<ClipboardEntry[]>(loadClipboard)
   const [hyperfocusIds, setHyperfocusIds] =
     useState<string[]>(loadHyperfocus)
+  const [nextOrderIds, setNextOrderIds] = useState<string[]>(loadNextOrder)
   const [focusId, setFocusId] = useState<string>(() => {
     const roots = load().filter((i) => i.parentId === null)
     return roots[0]?.id ?? 'root'
@@ -120,6 +135,10 @@ export function useWheelStore() {
   useEffect(() => {
     localStorage.setItem(HYPERFOCUS_KEY, JSON.stringify(hyperfocusIds))
   }, [hyperfocusIds])
+
+  useEffect(() => {
+    localStorage.setItem(NEXT_ORDER_KEY, JSON.stringify(nextOrderIds))
+  }, [nextOrderIds])
 
   const focus = getItem(items, focusId)
   const selected = getItem(items, selectedId ?? focusId)
@@ -817,6 +836,35 @@ export function useWheelStore() {
     })
   }, [items])
 
+  /**
+   * Drag-reorder “What needs doing next”.
+   * Pass the full current visible id list after a drag so order sticks.
+   */
+  const setNextOrder = useCallback((orderedIds: string[]) => {
+    setNextOrderIds(orderedIds)
+  }, [])
+
+  const reorderNextItem = useCallback(
+    (fromId: string, beforeId: string | null) => {
+      setNextOrderIds((prev) => {
+        // Seed with current visible order if first time dragging
+        const visible = orderedNextItems(items, prev, 12).map((i) => i.id)
+        const base = prev.length > 0 ? prev : visible
+        // Ensure all currently visible ids are in the base list
+        const merged = [...base]
+        for (const id of visible) {
+          if (!merged.includes(id)) merged.push(id)
+        }
+        return moveIdBefore(merged, fromId, beforeId)
+      })
+    },
+    [items],
+  )
+
+  const resetNextOrder = useCallback(() => {
+    setNextOrderIds([])
+  }, [])
+
   const find = useCallback(
     (query: string) => searchItems(items, query),
     [items],
@@ -833,11 +881,23 @@ export function useWheelStore() {
     [hyperfocusIds, items],
   )
 
+  const nextItems = useMemo(
+    () => orderedNextItems(items, nextOrderIds, 12),
+    [items, nextOrderIds],
+  )
+
+  const hasCustomNextOrder = nextOrderIds.length > 0
+
   return {
     items,
     roots,
     clipboard,
     hyperfocusIds: liveHyperfocusIds,
+    nextItems,
+    hasCustomNextOrder,
+    setNextOrder,
+    reorderNextItem,
+    resetNextOrder,
     focusId,
     focus,
     selectedId: selectedId ?? focusId,

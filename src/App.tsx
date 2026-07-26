@@ -20,6 +20,10 @@ function App() {
     items,
     clipboard,
     hyperfocusIds,
+    nextItems,
+    hasCustomNextOrder,
+    reorderNextItem,
+    resetNextOrder,
     focus,
     focusId,
     children,
@@ -303,7 +307,13 @@ function App() {
             onClear={clearHyperfocus}
             onAutoFill={fillHyperfocus}
           />
-          <NextPanel items={items} onJump={jumpTo} />
+          <NextPanel
+            items={nextItems}
+            onJump={jumpTo}
+            onReorder={reorderNextItem}
+            hasCustomOrder={hasCustomNextOrder}
+            onResetOrder={resetNextOrder}
+          />
 
           <div className="wheel-stage">
             <WheelToolbar

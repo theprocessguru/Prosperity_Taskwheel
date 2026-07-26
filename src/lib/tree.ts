@@ -210,7 +210,7 @@ export function searchItems(
   })
 }
 
-export function nextActionItems(items: WheelItem[]): WheelItem[] {
+export function nextActionItems(items: WheelItem[], limit = 12): WheelItem[] {
   const rank: Record<ItemStatus, number> = {
     in_progress: 0,
     waiting: 1,
@@ -235,7 +235,49 @@ export function nextActionItems(items: WheelItem[]): WheelItem[] {
       if (b.dueDate) return 1
       return a.title.localeCompare(b.title)
     })
-    .slice(0, 8)
+    .slice(0, limit)
+}
+
+/**
+ * Apply Steve’s manual drag order on top of the ranked “what next” pool.
+ * - Manual ids that are still open come first (in saved order)
+ * - Any new open items not yet ordered are appended by auto-rank
+ */
+export function orderedNextItems(
+  items: WheelItem[],
+  manualOrderIds: string[],
+  limit = 12,
+): WheelItem[] {
+  const pool = nextActionItems(items, 40)
+  const byId = new Map(pool.map((i) => [i.id, i]))
+  const seen = new Set<string>()
+  const ordered: WheelItem[] = []
+
+  for (const id of manualOrderIds) {
+    const item = byId.get(id)
+    if (item) {
+      ordered.push(item)
+      seen.add(id)
+    }
+  }
+  for (const item of pool) {
+    if (!seen.has(item.id)) ordered.push(item)
+  }
+  return ordered.slice(0, limit)
+}
+
+/** Reorder an id list: move `fromId` so it sits before `toId` (or at end if toId missing). */
+export function moveIdBefore(
+  ids: string[],
+  fromId: string,
+  toId: string | null,
+): string[] {
+  if (fromId === toId) return ids
+  const without = ids.filter((id) => id !== fromId)
+  if (!toId) return [...without, fromId]
+  const idx = without.indexOf(toId)
+  if (idx < 0) return [...without, fromId]
+  return [...without.slice(0, idx), fromId, ...without.slice(idx)]
 }
 
 export function newId(): string {
