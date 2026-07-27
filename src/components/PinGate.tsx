@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import { setSessionUnlocked, verifyPin } from '../lib/pin'
+import { setSessionUnlocked, verifyPin, type PinUser } from '../lib/pin'
 import './PinGate.css'
 
 interface PinGateProps {
-  onUnlocked: () => void
+  onUnlocked: (user: PinUser) => void
 }
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'] as const
 
 /**
- * Number keypad lock — personal access for Steve on the public site.
+ * Number keypad lock — personal access for authorised users.
  */
 export function PinGate({ onUnlocked }: PinGateProps) {
   const [pin, setPin] = useState('')
@@ -31,10 +31,10 @@ export function PinGate({ onUnlocked }: PinGateProps) {
     setBusy(true)
     setError('')
     try {
-      const ok = await verifyPin(pin)
-      if (ok) {
-        setSessionUnlocked(true)
-        onUnlocked()
+      const user = await verifyPin(pin)
+      if (user) {
+        setSessionUnlocked(user)
+        onUnlocked(user)
       } else {
         setError('That number doesn’t match. Try again.')
         setPin('')
@@ -52,7 +52,9 @@ export function PinGate({ onUnlocked }: PinGateProps) {
         <span className="pin-logo" aria-hidden />
         <p className="pin-kicker">Prosperity TaskWheel</p>
         <h1>Personal access</h1>
-        <p className="pin-hint">Enter your security number on the keypad.</p>
+        <p className="pin-hint">
+          Enter your security number on the keypad.
+        </p>
 
         <div className="pin-display" aria-live="polite">
           {pin.length === 0 ? (
@@ -92,7 +94,8 @@ export function PinGate({ onUnlocked }: PinGateProps) {
         </button>
 
         <p className="pin-foot">
-          For Steve only · keeps casual visitors out · not bank-level encryption
+          Authorised users only · keeps casual visitors out · not bank-level
+          encryption
         </p>
       </div>
     </div>

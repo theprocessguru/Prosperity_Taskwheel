@@ -14,7 +14,12 @@ import type { ItemStatus, WheelItem } from './types'
 import { STATUS_ADVANCE, STATUS_META } from './types'
 import './App.css'
 
-function App() {
+interface AppProps {
+  userName?: string
+  onLock?: () => void
+}
+
+function App({ userName, onLock }: AppProps) {
   const store = useWheelStore()
   const {
     items,
@@ -249,6 +254,11 @@ function App() {
         <SearchBar onSearch={find} items={items} onJump={jumpTo} />
 
         <div className="top-actions">
+          {userName && (
+            <span className="user-chip" title="Signed in">
+              {userName}
+            </span>
+          )}
           <button
             type="button"
             className="btn-secondary"
@@ -272,6 +282,16 @@ function App() {
           >
             Reset sample
           </button>
+          {onLock && (
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={onLock}
+              title="Lock the app — requires passcode again"
+            >
+              Lock
+            </button>
+          )}
         </div>
       </header>
 

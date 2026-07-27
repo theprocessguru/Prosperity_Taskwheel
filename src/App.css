@@ -60,6 +60,17 @@
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-left: auto;
+  align-items: center;
+}
+
+.user-chip {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #001848;
+  background: rgba(132, 192, 48, 0.35);
+  border: 1.5px solid rgba(132, 192, 48, 0.55);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
 }
 
 .nav-row {

@@ -1,18 +1,39 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { PinGate } from './components/PinGate'
-import { isSessionUnlocked } from './lib/pin'
+import {
+  getSessionUser,
+  isSessionUnlocked,
+  lockSession,
+  type PinUser,
+} from './lib/pin'
 import './index.css'
 import App from './App.tsx'
 
 function Root() {
-  const [unlocked, setUnlocked] = useState(() => isSessionUnlocked())
+  const [user, setUser] = useState<PinUser | null>(() =>
+    isSessionUnlocked() ? getSessionUser() : null,
+  )
 
-  if (!unlocked) {
-    return <PinGate onUnlocked={() => setUnlocked(true)} />
+  if (!user) {
+    return (
+      <PinGate
+        onUnlocked={(u) => {
+          setUser(u)
+        }}
+      />
+    )
   }
 
-  return <App />
+  return (
+    <App
+      userName={user.name}
+      onLock={() => {
+        lockSession()
+        setUser(null)
+      }}
+    />
+  )
 }
 
 createRoot(document.getElementById('root')!).render(
