@@ -353,6 +353,20 @@ function App({ userName, onLock }: AppProps) {
               onUp={goUp}
               canUp={canUp}
             />
+            <ClipboardTray
+              entries={clipboard}
+              pasteTargetTitle={focus.title}
+              onPaste={doPaste}
+              onPasteUnderSelected={doPasteUnderSelected}
+              canPasteUnderSelected={canPasteUnderSelected}
+              selectedTitle={selected?.title}
+              onRemove={removeFromClipboard}
+              onClear={clearClipboard}
+              onCut={doCut}
+              onCopy={doCopy}
+              canCut={canCut}
+              canCopy={canCutCopy}
+            />
             <LightningPanel
               focusTitle={focus.title}
               selectedTitle={selected?.title}
@@ -368,20 +382,6 @@ function App({ userName, onLock }: AppProps) {
                 }
               }}
             />
-            <ClipboardTray
-              entries={clipboard}
-              pasteTargetTitle={focus.title}
-              onPaste={doPaste}
-              onPasteUnderSelected={doPasteUnderSelected}
-              canPasteUnderSelected={canPasteUnderSelected}
-              selectedTitle={selected?.title}
-              onRemove={removeFromClipboard}
-              onClear={clearClipboard}
-              onCut={doCut}
-              onCopy={doCopy}
-              canCut={canCut}
-              canCopy={canCutCopy}
-            />
           </div>
 
           <HyperfocusPanel
@@ -393,6 +393,11 @@ function App({ userName, onLock }: AppProps) {
             onClear={clearHyperfocus}
             onAutoFill={fillHyperfocus}
           />
+
+          <AsanaLibrary items={items} onJump={jumpTo} />
+        </div>
+        <div className="right-col">
+          <NodeDetail store={store} />
           <NextPanel
             items={nextItems}
             onJump={jumpTo}
@@ -400,10 +405,7 @@ function App({ userName, onLock }: AppProps) {
             hasCustomOrder={hasCustomNextOrder}
             onResetOrder={resetNextOrder}
           />
-
-          <AsanaLibrary items={items} onJump={jumpTo} />
         </div>
-        <NodeDetail store={store} />
       </main>
 
       <footer className="foot">
