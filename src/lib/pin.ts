@@ -24,7 +24,7 @@ export const PIN_USERS: PinUser[] = [
     id: 'steve',
     name: 'Steve',
     pinHash:
-      'dba22b1490d7125e80f73c399d6013a9b18920e7879fe68441e3ad3b53f0495d',
+      'f720c8a4de0a1a30d39fd2d8c494ed6095b54ba476a2e143061a2e64d9d1384d',
   },
   {
     id: 'ayesha',
