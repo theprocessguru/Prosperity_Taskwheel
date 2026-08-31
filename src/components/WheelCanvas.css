@@ -2,10 +2,10 @@
   position: relative;
   width: 100%;
   max-width: 560px;
-  margin: 0 auto;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
 }
 
@@ -164,49 +164,6 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
-.spoke-add {
-  stroke: rgba(132, 192, 48, 0.35);
-  stroke-width: 2;
-  stroke-dasharray: 4 5;
-}
-
-.add-node .add-body {
-  fill: rgba(132, 192, 48, 0.15);
-  stroke: #84c030;
-  stroke-width: 3;
-  stroke-dasharray: 5 4;
-  transition:
-    fill 0.12s ease,
-    stroke-width 0.12s ease;
-}
-
-.add-node:hover .add-body {
-  fill: rgba(132, 192, 48, 0.35);
-  stroke-width: 4;
-}
-
-.add-plus {
-  fill: #1f7d2a;
-  font-size: 28px;
-  font-weight: 800;
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  pointer-events: none;
-}
-
-.add-caption {
-  fill: #1f7d2a;
-  font-size: 11px;
-  font-weight: 800;
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  pointer-events: none;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.add-hit {
-  cursor: pointer !important;
-}
-
 .node-fo {
   overflow: visible;
 }
@@ -244,7 +201,7 @@
   margin: 0;
   font-size: 0.78rem;
   color: #5a6578;
-  text-align: center;
+  text-align: left;
   max-width: 28rem;
   line-height: 1.35;
 }

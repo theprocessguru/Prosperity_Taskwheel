@@ -18,8 +18,6 @@ interface WheelCanvasProps {
   onSelect: (id: string) => void
   onEnter: (id: string) => void
   onMove: (id: string, newParentId: string | null, beforeId?: string | null) => void
-  /** Add a new circle on this wheel (classic TaskWheel “new step”) */
-  onAddCircle: () => void
   /** Double-click centre goes up if possible */
   onUp?: () => void
   canUp?: boolean
@@ -31,7 +29,6 @@ const CY = SIZE / 2
 const CHILD_R = 175
 const NODE_R = 46
 const CENTRE_R = 72
-const ADD_R = 34
 
 function polar(angleDeg: number, r: number) {
   const rad = ((angleDeg - 90) * Math.PI) / 180
@@ -64,30 +61,20 @@ export function WheelCanvas({
   onSelect,
   onEnter,
   onMove,
-  onAddCircle,
   onUp,
   canUp,
 }: WheelCanvasProps) {
   const [dragId, setDragId] = useState<string | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
 
-  // Reserve one slot on the ring for the “+” add circle
   const layout = useMemo(() => {
-    const totalSlots = ringItems.length + 1
-    const n = Math.max(totalSlots, 1)
+    const n = Math.max(ringItems.length, 1)
     return ringItems.map((child, i) => {
       const angle = (360 / n) * i
       const pos = polar(angle, CHILD_R)
       return { child, ...pos, angle }
     })
   }, [ringItems])
-
-  const addSlot = useMemo(() => {
-    const totalSlots = ringItems.length + 1
-    const n = Math.max(totalSlots, 1)
-    const angle = (360 / n) * ringItems.length
-    return polar(angle, CHILD_R)
-  }, [ringItems.length])
 
   function clearDrag() {
     setDragId(null)
@@ -135,15 +122,6 @@ export function WheelCanvas({
             className={`spoke ${selectedId === child.id ? 'is-hot' : ''}`}
           />
         ))}
-
-        {/* Spoke to add slot */}
-        <line
-          x1={CX}
-          y1={CY}
-          x2={addSlot.x}
-          y2={addSlot.y}
-          className="spoke spoke-add"
-        />
 
         {layout.map(({ child, x, y }) => {
           const meta = STATUS_META[child.status]
@@ -295,36 +273,6 @@ export function WheelCanvas({
           )
         })}
 
-        {/* Ghost “+” circle — always available on the ring */}
-        <g
-          className="node add-node"
-          transform={`translate(${addSlot.x}, ${addSlot.y})`}
-        >
-          <circle r={ADD_R} className="add-body" />
-          <text className="add-plus" textAnchor="middle" dy="0.35em">
-            +
-          </text>
-          <text className="add-caption" textAnchor="middle" y={ADD_R + 16}>
-            Add
-          </text>
-          <foreignObject
-            x={-ADD_R}
-            y={-ADD_R}
-            width={ADD_R * 2}
-            height={ADD_R * 2}
-            className="node-fo"
-          >
-            <div
-              className="node-hit add-hit"
-              title="Add a new circle on this wheel"
-              onClick={(e) => {
-                e.stopPropagation()
-                onAddCircle()
-              }}
-            />
-          </foreignObject>
-        </g>
-
         {/* Centre focus */}
         <g
           className={`node centre-node ${
@@ -416,13 +364,13 @@ export function WheelCanvas({
 
       {ringItems.length === 0 && (
         <p className="empty-wheel">
-          Empty wheel — click the green <strong>+</strong> circle to add your
-          first piece.
+          Empty wheel — use the <strong>Add</strong> button to put your first
+          piece on it.
         </p>
       )}
 
       <p className="canvas-hint">
-        <strong>+</strong> adds a circle · <strong>Home</strong> = top ·{' '}
+        <strong>Add</strong> makes a circle · <strong>Home</strong> = top ·{' '}
         <strong>Up</strong> = parent · Double-click a circle to open it · Drag to
         nest
       </p>

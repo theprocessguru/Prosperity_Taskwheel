@@ -318,23 +318,6 @@ function App({ userName, onLock }: AppProps) {
 
       <main className="main">
         <div className="left-col">
-          <HyperfocusPanel
-            items={items}
-            pinnedIds={hyperfocusIds}
-            onJump={jumpTo}
-            onTogglePin={toggleHyperfocus}
-            onAdvance={advanceStatus}
-            onClear={clearHyperfocus}
-            onAutoFill={fillHyperfocus}
-          />
-          <NextPanel
-            items={nextItems}
-            onJump={jumpTo}
-            onReorder={reorderNextItem}
-            hasCustomOrder={hasCustomNextOrder}
-            onResetOrder={resetNextOrder}
-          />
-
           <div className="wheel-stage">
             <WheelToolbar
               canUp={canUp}
@@ -367,7 +350,6 @@ function App({ userName, onLock }: AppProps) {
               onSelect={select}
               onEnter={enter}
               onMove={moveItem}
-              onAddCircle={addCircle}
               onUp={goUp}
               canUp={canUp}
             />
@@ -401,6 +383,23 @@ function App({ userName, onLock }: AppProps) {
               canCopy={canCutCopy}
             />
           </div>
+
+          <HyperfocusPanel
+            items={items}
+            pinnedIds={hyperfocusIds}
+            onJump={jumpTo}
+            onTogglePin={toggleHyperfocus}
+            onAdvance={advanceStatus}
+            onClear={clearHyperfocus}
+            onAutoFill={fillHyperfocus}
+          />
+          <NextPanel
+            items={nextItems}
+            onJump={jumpTo}
+            onReorder={reorderNextItem}
+            hasCustomOrder={hasCustomNextOrder}
+            onResetOrder={resetNextOrder}
+          />
 
           <AsanaLibrary items={items} onJump={jumpTo} />
         </div>
