@@ -175,8 +175,10 @@ export function NodeDetail({ store }: NodeDetailProps) {
         <p className="muted">
           <strong>{progress.percent}%</strong>
           {progress.hasChildren
-            ? ` · ${progress.leavesDone} of ${progress.leaves} leaf tasks complete (rolls up from children)`
-            : ' · based on this circle’s status'}
+            ? ` · ${progress.leavesDone} of ${progress.leaves} tasks complete`
+            : progress.percent === 100
+              ? ' · this task is complete'
+              : ' · 0% until this task is marked Complete'}
         </p>
         <div className="progress-step-btns">
           <button

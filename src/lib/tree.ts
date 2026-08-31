@@ -1,5 +1,4 @@
 import type { ItemStatus, WheelItem } from '../types'
-import { STATUS_META } from '../types'
 
 export interface ItemProgress {
   /** 0–100 roll-up */
@@ -90,9 +89,10 @@ export function countOpenDescendants(
 }
 
 /**
- * Progress for a circle:
- * - Leaf: weight of its own status (0–100)
- * - Parent: average of children's progress (recursive)
+ * Progress for a circle — only completed *task* circles count.
+ * A task is a leaf (no circles under it). Idea / Planned / In progress
+ * are 0 until marked Complete. Parents roll up:
+ *   completed descendant tasks / all descendant tasks.
  */
 export function itemProgress(
   items: WheelItem[],
@@ -104,24 +104,23 @@ export function itemProgress(
   }
   const kids = childrenOf(items, id)
   if (kids.length === 0) {
-    const weight = STATUS_META[node.status].weight
+    const done = node.status === 'complete' ? 1 : 0
     return {
-      percent: weight,
+      percent: done * 100,
       leaves: 1,
-      leavesDone: node.status === 'complete' ? 1 : 0,
+      leavesDone: done,
       hasChildren: false,
     }
   }
-  let sum = 0
   let leaves = 0
   let leavesDone = 0
   for (const k of kids) {
     const p = itemProgress(items, k.id)
-    sum += p.percent
     leaves += p.leaves
     leavesDone += p.leavesDone
   }
-  const percent = Math.round(sum / kids.length)
+  const percent =
+    leaves === 0 ? 0 : Math.round((leavesDone / leaves) * 100)
   return { percent, leaves, leavesDone, hasChildren: true }
 }
 

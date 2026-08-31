@@ -310,12 +310,16 @@ export function WheelCanvas({
             ))}
           </text>
           <text className="centre-meta" textAnchor="middle" y={28} pointerEvents="none">
-            {focusProgress.percent}% done
+            {focusProgress.hasChildren || focus.status === 'complete'
+              ? `${focusProgress.percent}% done`
+              : STATUS_META[focus.status].short}
           </text>
           <text className="centre-meta" textAnchor="middle" y={42} pointerEvents="none">
-            {focusOpenKids > 0
-              ? `${focusOpenKids} open below`
-              : STATUS_META[focus.status].short}
+            {focusProgress.hasChildren
+              ? `${focusProgress.leavesDone} of ${focusProgress.leaves} tasks`
+              : focusOpenKids > 0
+                ? `${focusOpenKids} open below`
+                : 'no tasks below'}
           </text>
           {focusBlocked.length > 0 && (
             <text
