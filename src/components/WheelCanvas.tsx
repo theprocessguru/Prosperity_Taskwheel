@@ -100,57 +100,102 @@ export function WheelCanvas({
   const onReorderRef = useRef(onReorder)
   onReorderRef.current = onReorder
 
-  function hitTarget(x: number, y: number, ignoreId: string): string | null {
+  function hitNodeAt(x: number, y: number): string | null {
+    let best: { id: string; d: number } | null = null
+    for (const item of layoutRef.current) {
+      const d = Math.hypot(x - item.x, y - item.y)
+      if (d <= NODE_R + 10 && (!best || d < best.d)) {
+        best = { id: item.child.id, d }
+      }
+    }
+    return best?.id ?? null
+  }
+
+  function hitDropAt(x: number, y: number, ignoreId: string): string | null {
     let best: { id: string; d: number } | null = null
     for (const item of layoutRef.current) {
       if (item.child.id === ignoreId) continue
       const dNode = Math.hypot(x - item.x, y - item.y)
-      if (dNode <= NODE_R + 14 && (!best || dNode < best.d)) {
+      if (dNode <= NODE_R + 18 && (!best || dNode < best.d)) {
         best = { id: item.child.id, d: dNode }
       }
       const dNum = Math.hypot(x - item.nx, y - item.ny)
-      if (dNum <= 22 && (!best || dNum < best.d)) {
+      if (dNum <= 24 && (!best || dNum < best.d)) {
         best = { id: item.child.id, d: dNum }
       }
     }
     return best?.id ?? null
   }
 
-  function beginDrag(e: React.PointerEvent, id: string) {
-    if (e.button !== 0) return
+  function beginDrag(
+    clientX: number,
+    clientY: number,
+    id: string,
+    pointerId?: number,
+  ) {
     const svg = svgRef.current
     if (!svg) return
-    e.stopPropagation()
-    const start = clientToSvg(svg, e.clientX, e.clientY)
+    const start = clientToSvg(svg, clientX, clientY)
     let active = false
     let target: string | null = null
     setDrag({ id, x: start.x, y: start.y, active: false })
     setDropTarget(null)
-    svg.setPointerCapture(e.pointerId)
 
-    const onMove = (ev: PointerEvent) => {
-      const p = clientToSvg(svg, ev.clientX, ev.clientY)
-      if (!active && Math.hypot(p.x - start.x, p.y - start.y) > 8) {
+    if (pointerId !== undefined) {
+      try {
+        svg.setPointerCapture(pointerId)
+      } catch {
+        /* Comet / some Chromium builds reject capture on <svg> */
+      }
+    }
+
+    const onMove = (ev: Event) => {
+      if (!('clientX' in ev)) return
+      const { clientX, clientY } = ev as PointerEvent | MouseEvent
+      if (active) ev.preventDefault()
+      const p = clientToSvg(svg, clientX, clientY)
+      if (!active && Math.hypot(p.x - start.x, p.y - start.y) > 4) {
         active = true
         skipClick.current = true
       }
       if (!active) return
-      target = hitTarget(p.x, p.y, id)
+      target = hitDropAt(p.x, p.y, id)
       setDropTarget(target)
       setDrag({ id, x: p.x, y: p.y, active: true })
     }
     const onUp = () => {
-      svg.releasePointerCapture(e.pointerId)
-      svg.removeEventListener('pointermove', onMove)
-      svg.removeEventListener('pointerup', onUp)
-      svg.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+      if (pointerId !== undefined) {
+        try {
+          svg.releasePointerCapture(pointerId)
+        } catch {
+          /* ignore */
+        }
+      }
       if (active && target) onReorderRef.current(id, target)
       setDrag(null)
       setDropTarget(null)
     }
-    svg.addEventListener('pointermove', onMove)
-    svg.addEventListener('pointerup', onUp)
-    svg.addEventListener('pointercancel', onUp)
+
+    window.addEventListener('pointermove', onMove, { passive: false })
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }
+
+  function onSvgPointerDown(e: React.PointerEvent<SVGSVGElement>) {
+    if (e.button !== 0) return
+    const svg = svgRef.current
+    if (!svg) return
+    const p = clientToSvg(svg, e.clientX, e.clientY)
+    const id = hitNodeAt(p.x, p.y)
+    if (!id) return
+    beginDrag(e.clientX, e.clientY, id, e.pointerId)
   }
 
   function handleNodeClick(id: string) {
@@ -172,8 +217,9 @@ export function WheelCanvas({
         ref={svgRef}
         className={`wheel-canvas ${drag?.active ? 'is-dragging' : ''}`}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
-        role="img"
+        role="group"
         aria-label={`Wheel for ${focus.title}`}
+        onPointerDown={onSvgPointerDown}
       >
         <circle cx={CX} cy={CY} r={CHILD_R} className="guide-ring" fill="none" />
 
@@ -313,10 +359,11 @@ export function WheelCanvas({
               )}
               <circle
                 r={NODE_R + 8}
-                fill="transparent"
+                fill="#fff"
+                fillOpacity={0}
+                pointerEvents="all"
                 className="node-hit-svg"
                 style={{ cursor: drag?.active ? 'grabbing' : 'grab' }}
-                onPointerDown={(e) => beginDrag(e, child.id)}
                 onClick={(e) => {
                   e.stopPropagation()
                   handleNodeClick(child.id)
