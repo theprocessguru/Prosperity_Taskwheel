@@ -77,6 +77,11 @@ export function WheelCanvas({
 }: WheelCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const skipClick = useRef(false)
+  const lastTap = useRef<{ id: string; time: number } | null>(null)
+  const onSelectRef = useRef(onSelect)
+  const onEnterRef = useRef(onEnter)
+  onSelectRef.current = onSelect
+  onEnterRef.current = onEnter
   const [drag, setDrag] = useState<{
     id: string
     x: number
@@ -136,6 +141,7 @@ export function WheelCanvas({
     const svg = svgRef.current
     if (!svg) return
     const start = clientToSvg(svg, clientX, clientY)
+    const startClient = { x: clientX, y: clientY }
     let active = false
     let target: string | null = null
     setDrag({ id, x: start.x, y: start.y, active: false })
@@ -151,14 +157,17 @@ export function WheelCanvas({
 
     const onMove = (ev: Event) => {
       if (!('clientX' in ev)) return
-      const { clientX, clientY } = ev as PointerEvent | MouseEvent
-      if (active) ev.preventDefault()
-      const p = clientToSvg(svg, clientX, clientY)
-      if (!active && Math.hypot(p.x - start.x, p.y - start.y) > 4) {
+      const { clientX: mx, clientY: my } = ev as PointerEvent | MouseEvent
+      const p = clientToSvg(svg, mx, my)
+      if (
+        !active &&
+        Math.hypot(mx - startClient.x, my - startClient.y) > 16
+      ) {
         active = true
         skipClick.current = true
       }
       if (!active) return
+      ev.preventDefault()
       target = hitDropAt(p.x, p.y, id)
       setDropTarget(target)
       setDrag({ id, x: p.x, y: p.y, active: true })
@@ -176,7 +185,19 @@ export function WheelCanvas({
           /* ignore */
         }
       }
-      if (active && target) onReorderRef.current(id, target)
+      if (active && target) {
+        onReorderRef.current(id, target)
+      } else if (!active) {
+        const now = Date.now()
+        const prev = lastTap.current
+        if (prev && prev.id === id && now - prev.time < 700) {
+          lastTap.current = null
+          onEnterRef.current(id)
+        } else {
+          lastTap.current = { id, time: now }
+          onSelectRef.current(id)
+        }
+      }
       setDrag(null)
       setDropTarget(null)
     }
@@ -370,7 +391,7 @@ export function WheelCanvas({
                 }}
                 onDoubleClick={(e) => {
                   e.stopPropagation()
-                  if (skipClick.current) return
+                  lastTap.current = null
                   onEnter(child.id)
                 }}
               >
@@ -484,8 +505,8 @@ Press and slide onto another circle to change order · Double-click to open`}</t
       )}
 
       <p className="canvas-hint">
-        <strong>1</strong> sits at 12 o’clock · Press a circle and slide it onto
-        another to change order · Double-click to open
+        Click a circle to select it · Click again (or use <strong>Open</strong>)
+        to go down · Slide onto another circle to change order
       </p>
     </div>
   )

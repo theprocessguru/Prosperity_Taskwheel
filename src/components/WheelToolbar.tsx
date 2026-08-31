@@ -156,13 +156,13 @@ export function WheelToolbar({
         </button>
         <button
           type="button"
-          className="wt-btn"
+          className={`wt-btn ${canOpenSelected ? 'wt-primary' : ''}`}
           onClick={onOpenSelected}
           disabled={!canOpenSelected}
           title={
             selectedTitle
-              ? `Open “${selectedTitle}” as its own wheel`
-              : 'Select a circle first, then open it'
+              ? `Go down into “${selectedTitle}”`
+              : 'Click a circle first, then Open to go down a level'
           }
         >
           <span className="wt-icon" aria-hidden>
