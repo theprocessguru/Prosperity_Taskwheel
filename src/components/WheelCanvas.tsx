@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   blockedBy,
   childrenOf,
@@ -36,6 +36,16 @@ function polar(angleDeg: number, r: number) {
   return { x: CX + r * Math.cos(rad), y: CY + r * Math.sin(rad) }
 }
 
+function clientToSvg(svg: SVGSVGElement, clientX: number, clientY: number) {
+  const pt = svg.createSVGPoint()
+  pt.x = clientX
+  pt.y = clientY
+  const ctm = svg.getScreenCTM()
+  if (!ctm) return { x: 0, y: 0 }
+  const p = pt.matrixTransform(ctm.inverse())
+  return { x: p.x, y: p.y }
+}
+
 function wrapTitle(title: string, max = 14): string[] {
   if (title.length <= max) return [title]
   const words = title.split(/\s+/)
@@ -65,7 +75,14 @@ export function WheelCanvas({
   onUp,
   canUp,
 }: WheelCanvasProps) {
-  const [dragId, setDragId] = useState<string | null>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+  const skipClick = useRef(false)
+  const [drag, setDrag] = useState<{
+    id: string
+    x: number
+    y: number
+    active: boolean
+  } | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
 
   const layout = useMemo(() => {
@@ -78,29 +95,70 @@ export function WheelCanvas({
     })
   }, [ringItems])
 
-  function clearDrag() {
-    setDragId(null)
+  const layoutRef = useRef(layout)
+  layoutRef.current = layout
+  const onReorderRef = useRef(onReorder)
+  onReorderRef.current = onReorder
+
+  function hitTarget(x: number, y: number, ignoreId: string): string | null {
+    let best: { id: string; d: number } | null = null
+    for (const item of layoutRef.current) {
+      if (item.child.id === ignoreId) continue
+      const dNode = Math.hypot(x - item.x, y - item.y)
+      if (dNode <= NODE_R + 14 && (!best || dNode < best.d)) {
+        best = { id: item.child.id, d: dNode }
+      }
+      const dNum = Math.hypot(x - item.nx, y - item.ny)
+      if (dNum <= 22 && (!best || dNum < best.d)) {
+        best = { id: item.child.id, d: dNum }
+      }
+    }
+    return best?.id ?? null
+  }
+
+  function beginDrag(e: React.PointerEvent, id: string) {
+    if (e.button !== 0) return
+    const svg = svgRef.current
+    if (!svg) return
+    e.stopPropagation()
+    const start = clientToSvg(svg, e.clientX, e.clientY)
+    let active = false
+    let target: string | null = null
+    setDrag({ id, x: start.x, y: start.y, active: false })
     setDropTarget(null)
+    svg.setPointerCapture(e.pointerId)
+
+    const onMove = (ev: PointerEvent) => {
+      const p = clientToSvg(svg, ev.clientX, ev.clientY)
+      if (!active && Math.hypot(p.x - start.x, p.y - start.y) > 8) {
+        active = true
+        skipClick.current = true
+      }
+      if (!active) return
+      target = hitTarget(p.x, p.y, id)
+      setDropTarget(target)
+      setDrag({ id, x: p.x, y: p.y, active: true })
+    }
+    const onUp = () => {
+      svg.releasePointerCapture(e.pointerId)
+      svg.removeEventListener('pointermove', onMove)
+      svg.removeEventListener('pointerup', onUp)
+      svg.removeEventListener('pointercancel', onUp)
+      if (active && target) onReorderRef.current(id, target)
+      setDrag(null)
+      setDropTarget(null)
+    }
+    svg.addEventListener('pointermove', onMove)
+    svg.addEventListener('pointerup', onUp)
+    svg.addEventListener('pointercancel', onUp)
   }
 
-  function startDrag(e: React.DragEvent, id: string) {
-    e.dataTransfer.setData('text/plain', id)
-    e.dataTransfer.effectAllowed = 'move'
-    setDragId(id)
-  }
-
-  function movingIdFrom(e: React.DragEvent, fallback?: string | null) {
-    return e.dataTransfer.getData('text/plain') || fallback || dragId
-  }
-
-  function dropOrder(targetId: string, movingId?: string | null) {
-    const id = movingId || dragId
-    if (!id || id === targetId) {
-      clearDrag()
+  function handleNodeClick(id: string) {
+    if (skipClick.current) {
+      skipClick.current = false
       return
     }
-    onReorder(id, targetId)
-    clearDrag()
+    onSelect(id)
   }
 
   const focusBlocked = blockedBy(allItems, focus)
@@ -111,7 +169,8 @@ export function WheelCanvas({
   return (
     <div className="canvas-shell">
       <svg
-        className="wheel-canvas"
+        ref={svgRef}
+        className={`wheel-canvas ${drag?.active ? 'is-dragging' : ''}`}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         role="img"
         aria-label={`Wheel for ${focus.title}`}
@@ -133,7 +192,7 @@ export function WheelCanvas({
           <g
             key={`num-${child.id}`}
             className={`spoke-num ${
-              dropTarget === `order:${child.id}` ? 'is-drop' : ''
+              dropTarget === child.id ? 'is-drop' : ''
             }`}
             transform={`translate(${nx}, ${ny})`}
           >
@@ -146,35 +205,6 @@ export function WheelCanvas({
             >
               {position}
             </text>
-            <foreignObject
-              x={-16}
-              y={-16}
-              width={32}
-              height={32}
-              className="node-fo"
-            >
-              <div
-                className="spoke-num-drop"
-                title={
-                  position === 1
-                    ? 'Position 1 (12 o’clock). Drop a circle here to move it to this place.'
-                    : `Position ${position}. Drop a circle here to move it to this place.`
-                }
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  setDropTarget(`order:${child.id}`)
-                }}
-                onDragLeave={() => {
-                  if (dropTarget === `order:${child.id}`) setDropTarget(null)
-                }}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  dropOrder(child.id, movingIdFrom(e))
-                }}
-              />
-            </foreignObject>
           </g>
         ))}
 
@@ -186,7 +216,7 @@ export function WheelCanvas({
           const asanaCount = (child.asanaLinks ?? []).length
           const progress = itemProgress(allItems, child.id)
           const lines = wrapTitle(child.title)
-          const isDrop = dropTarget === `order:${child.id}`
+          const isDrop = dropTarget === child.id
           const ringR = NODE_R + 7
           const arc = progressArcPath(0, 0, ringR, progress.percent)
 
@@ -194,7 +224,7 @@ export function WheelCanvas({
             <g
               key={child.id}
               className={`node child-node ${selected ? 'is-selected' : ''} ${
-                dragId === child.id ? 'is-dragging' : ''
+                drag?.id === child.id ? 'is-dragging' : ''
               } ${isDrop ? 'is-drop' : ''} ${
                 child.status === 'complete' ? 'is-complete' : ''
               }`}
@@ -281,50 +311,33 @@ export function WheelCanvas({
                   </text>
                 </g>
               )}
-              <foreignObject
-                x={-NODE_R}
-                y={-NODE_R}
-                width={NODE_R * 2}
-                height={NODE_R * 2}
-                className="node-fo"
+              <circle
+                r={NODE_R + 8}
+                fill="transparent"
+                className="node-hit-svg"
+                style={{ cursor: drag?.active ? 'grabbing' : 'grab' }}
+                onPointerDown={(e) => beginDrag(e, child.id)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleNodeClick(child.id)
+                }}
+                onDoubleClick={(e) => {
+                  e.stopPropagation()
+                  if (skipClick.current) return
+                  onEnter(child.id)
+                }}
               >
-                <div
-                  className="node-hit"
-                  draggable
-                  title={`${child.title}\nPosition ${position}${
-                    position === 1 ? ' (12 o’clock)' : ''
-                  }\n${meta.label} · ${progress.percent}% done${
-                    progress.hasChildren
-                      ? ` (${progress.leavesDone}/${progress.leaves} tasks)`
-                      : ''
-                  }${blocked ? ' · blocked' : ''}${
-                    kidCount ? ` · ${kidCount} inside` : ''
-                  }${asanaCount ? ` · ${asanaCount} Asana process` : ''}\nClick select · Double-click open · Drag onto another circle (or its number) to change order`}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onSelect(child.id)
-                  }}
-                  onDoubleClick={(e) => {
-                    e.stopPropagation()
-                    onEnter(child.id)
-                  }}
-                  onDragStart={(e) => startDrag(e, child.id)}
-                  onDragEnd={clearDrag}
-                  onDragOver={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setDropTarget(`order:${child.id}`)
-                  }}
-                  onDragLeave={() => {
-                    if (dropTarget === `order:${child.id}`) setDropTarget(null)
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    dropOrder(child.id, movingIdFrom(e))
-                  }}
-                />
-              </foreignObject>
+                <title>{`${child.title}
+Position ${position}${position === 1 ? ' (12 o’clock)' : ''}
+${meta.label} · ${progress.percent}% done${
+                  progress.hasChildren
+                    ? ` (${progress.leavesDone}/${progress.leaves} tasks)`
+                    : ''
+                }${blocked ? ' · blocked' : ''}${
+                  kidCount ? ` · ${kidCount} inside` : ''
+                }${asanaCount ? ` · ${asanaCount} Asana process` : ''}
+Press and slide onto another circle to change order · Double-click to open`}</title>
+              </circle>
             </g>
           )
         })}
@@ -333,7 +346,7 @@ export function WheelCanvas({
         <g
           className={`node centre-node ${
             selectedId === focus.id ? 'is-selected' : ''
-          } ${dropTarget === 'centre' ? 'is-drop' : ''}`}
+          }`}
           transform={`translate(${CX}, ${CY})`}
         >
           <circle r={CENTRE_R + 14} className="progress-track centre-track" fill="none" pointerEvents="none" />
@@ -387,39 +400,33 @@ export function WheelCanvas({
               blocked
             </text>
           )}
-          <foreignObject
-            x={-CENTRE_R}
-            y={-CENTRE_R}
-            width={CENTRE_R * 2}
-            height={CENTRE_R * 2}
-            className="node-fo"
+          <circle
+            r={CENTRE_R}
+            fill="transparent"
+            className="node-hit-svg"
+            style={{ cursor: 'pointer' }}
+            onClick={() => onSelect(focus.id)}
+            onDoubleClick={() => {
+              if (canUp && onUp) onUp()
+            }}
           >
-            <div
-              className="node-hit centre-hit"
-              title={
-                canUp
-                  ? `${focus.title} — click to select · double-click to go Up`
-                  : `${focus.title} — centre of this wheel. Drop items here to nest under it.`
-              }
-              onClick={() => onSelect(focus.id)}
-              onDoubleClick={() => {
-                if (canUp && onUp) onUp()
-              }}
-              onDragOver={(e) => {
-                e.preventDefault()
-                setDropTarget('centre')
-              }}
-              onDragLeave={() => {
-                if (dropTarget === 'centre') setDropTarget(null)
-              }}
-              onDrop={(e) => {
-                e.preventDefault()
-                // Already on this wheel — dropping on the hub does not change parent.
-                clearDrag()
-              }}
-            />
-          </foreignObject>
+            <title>
+              {canUp
+                ? `${focus.title} — click to select · double-click to go Up`
+                : `${focus.title} — centre of this wheel`}
+            </title>
+          </circle>
         </g>
+
+        {drag?.active && (
+          <g
+            className="ghost-node"
+            transform={`translate(${drag.x}, ${drag.y})`}
+            pointerEvents="none"
+          >
+            <circle r={NODE_R} className="ghost-body" />
+          </g>
+        )}
       </svg>
 
       {ringItems.length === 0 && (
@@ -430,8 +437,8 @@ export function WheelCanvas({
       )}
 
       <p className="canvas-hint">
-        <strong>1</strong> sits at 12 o’clock · Drag a circle onto another (or
-        onto its number) to change order · Double-click to open
+        <strong>1</strong> sits at 12 o’clock · Press a circle and slide it onto
+        another to change order · Double-click to open
       </p>
     </div>
   )
