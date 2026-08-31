@@ -1,8 +1,8 @@
 /**
- * Personal PIN gate for GitHub Pages.
+ * Operator PIN gate (Steve & Ayesha only).
  *
- * Privacy screen for casual visitors — not bank-level security.
- * PINs are never stored in the source — only SHA-256 hashes.
+ * Privacy screen — not bank-level security.
+ * Purchasers must never share this login; they get their own accounts later.
  */
 
 const SESSION_KEY = 'ptw-unlocked-v1'

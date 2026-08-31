@@ -66,12 +66,26 @@ npm run dev
 
 Data saves in the browser (`localStorage`). Clipboard and Hyperfocus too.
 
-## Online (GitHub Pages)
+## Online
 
-**URL (after first deploy):**  
-https://theprocessguru.github.io/Prosperity_Taskwheel/
+**Your working copy (Steve & Ayesha keypad):**  
+https://app.taskwheel.com  
 
-**Access:** number keypad on first open (session stays unlocked until you close the browser tab/window).
+(GitHub Pages still exists at https://theprocessguru.github.io/Prosperity_Taskwheel/ until DNS is live.)
+
+**Access:** number keypad on first open (session stays unlocked until you close the browser tab/window). Purchasers do **not** use this login.
+
+### DNS (CNAME)
+
+In the taskwheel.com DNS (same place the WordPress site is hosted), add:
+
+| Type | Name | Points to |
+|---|---|---|
+| CNAME | `app` | `theprocessguru.github.io` |
+
+Leave `taskwheel.com` itself on WordPress. Only the **app** subdomain goes to the tool.
+
+Then in GitHub: repo **Settings → Pages → Custom domain** = `app.taskwheel.com` (and enable HTTPS).
 
 > This is a personal privacy screen, not bank security. Prefer a private workflow for secrets; the site may be public on free GitHub Pages.
 
