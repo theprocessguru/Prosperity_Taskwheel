@@ -17,7 +17,8 @@ interface WheelCanvasProps {
   selectedId: string
   onSelect: (id: string) => void
   onEnter: (id: string) => void
-  onMove: (id: string, newParentId: string | null, beforeId?: string | null) => void
+  /** Drag onto another circle (or its clock number) to change order (1 = 12 o’clock) */
+  onReorder: (movingId: string, targetId: string) => void
   /** Double-click centre goes up if possible */
   onUp?: () => void
   canUp?: boolean
@@ -60,7 +61,7 @@ export function WheelCanvas({
   selectedId,
   onSelect,
   onEnter,
-  onMove,
+  onReorder,
   onUp,
   canUp,
 }: WheelCanvasProps) {
@@ -72,7 +73,8 @@ export function WheelCanvas({
     return ringItems.map((child, i) => {
       const angle = (360 / n) * i
       const pos = polar(angle, CHILD_R)
-      return { child, ...pos, angle }
+      const num = polar(angle, CHILD_R * 0.52)
+      return { child, ...pos, nx: num.x, ny: num.y, angle, position: i + 1 }
     })
   }, [ringItems])
 
@@ -87,13 +89,17 @@ export function WheelCanvas({
     setDragId(id)
   }
 
-  function dropOn(targetId: string, movingId?: string | null) {
+  function movingIdFrom(e: React.DragEvent, fallback?: string | null) {
+    return e.dataTransfer.getData('text/plain') || fallback || dragId
+  }
+
+  function dropOrder(targetId: string, movingId?: string | null) {
     const id = movingId || dragId
     if (!id || id === targetId) {
       clearDrag()
       return
     }
-    onMove(id, targetId)
+    onReorder(id, targetId)
     clearDrag()
   }
 
@@ -123,7 +129,56 @@ export function WheelCanvas({
           />
         ))}
 
-        {layout.map(({ child, x, y }) => {
+        {layout.map(({ child, nx, ny, position }) => (
+          <g
+            key={`num-${child.id}`}
+            className={`spoke-num ${
+              dropTarget === `order:${child.id}` ? 'is-drop' : ''
+            }`}
+            transform={`translate(${nx}, ${ny})`}
+          >
+            <circle r={12} className="spoke-num-bg" />
+            <text
+              className="spoke-num-text"
+              textAnchor="middle"
+              dy="0.38em"
+              pointerEvents="none"
+            >
+              {position}
+            </text>
+            <foreignObject
+              x={-16}
+              y={-16}
+              width={32}
+              height={32}
+              className="node-fo"
+            >
+              <div
+                className="spoke-num-drop"
+                title={
+                  position === 1
+                    ? 'Position 1 (12 o’clock). Drop a circle here to move it to this place.'
+                    : `Position ${position}. Drop a circle here to move it to this place.`
+                }
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  setDropTarget(`order:${child.id}`)
+                }}
+                onDragLeave={() => {
+                  if (dropTarget === `order:${child.id}`) setDropTarget(null)
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  dropOrder(child.id, movingIdFrom(e))
+                }}
+              />
+            </foreignObject>
+          </g>
+        ))}
+
+        {layout.map(({ child, x, y, position }) => {
           const meta = STATUS_META[child.status]
           const selected = selectedId === child.id
           const blocked = blockedBy(allItems, child).length > 0
@@ -131,7 +186,7 @@ export function WheelCanvas({
           const asanaCount = (child.asanaLinks ?? []).length
           const progress = itemProgress(allItems, child.id)
           const lines = wrapTitle(child.title)
-          const isDrop = dropTarget === child.id
+          const isDrop = dropTarget === `order:${child.id}`
           const ringR = NODE_R + 7
           const arc = progressArcPath(0, 0, ringR, progress.percent)
 
@@ -236,13 +291,15 @@ export function WheelCanvas({
                 <div
                   className="node-hit"
                   draggable
-                  title={`${child.title}\n${meta.label} · ${progress.percent}% done${
+                  title={`${child.title}\nPosition ${position}${
+                    position === 1 ? ' (12 o’clock)' : ''
+                  }\n${meta.label} · ${progress.percent}% done${
                     progress.hasChildren
-                      ? ` (${progress.leavesDone}/${progress.leaves} leaves)`
+                      ? ` (${progress.leavesDone}/${progress.leaves} tasks)`
                       : ''
                   }${blocked ? ' · blocked' : ''}${
                     kidCount ? ` · ${kidCount} inside` : ''
-                  }${asanaCount ? ` · ${asanaCount} Asana process` : ''}\nClick select · Double-click open · Drag to nest`}
+                  }${asanaCount ? ` · ${asanaCount} Asana process` : ''}\nClick select · Double-click open · Drag onto another circle (or its number) to change order`}
                   onClick={(e) => {
                     e.stopPropagation()
                     onSelect(child.id)
@@ -256,16 +313,15 @@ export function WheelCanvas({
                   onDragOver={(e) => {
                     e.preventDefault()
                     e.stopPropagation()
-                    setDropTarget(child.id)
+                    setDropTarget(`order:${child.id}`)
                   }}
                   onDragLeave={() => {
-                    if (dropTarget === child.id) setDropTarget(null)
+                    if (dropTarget === `order:${child.id}`) setDropTarget(null)
                   }}
                   onDrop={(e) => {
                     e.preventDefault()
                     e.stopPropagation()
-                    const id = e.dataTransfer.getData('text/plain') || dragId
-                    dropOn(child.id, id)
+                    dropOrder(child.id, movingIdFrom(e))
                   }}
                 />
               </foreignObject>
@@ -277,7 +333,7 @@ export function WheelCanvas({
         <g
           className={`node centre-node ${
             selectedId === focus.id ? 'is-selected' : ''
-          } ${dropTarget === focus.id ? 'is-drop' : ''}`}
+          } ${dropTarget === 'centre' ? 'is-drop' : ''}`}
           transform={`translate(${CX}, ${CY})`}
         >
           <circle r={CENTRE_R + 14} className="progress-track centre-track" fill="none" pointerEvents="none" />
@@ -351,15 +407,15 @@ export function WheelCanvas({
               }}
               onDragOver={(e) => {
                 e.preventDefault()
-                setDropTarget(focus.id)
+                setDropTarget('centre')
               }}
               onDragLeave={() => {
-                if (dropTarget === focus.id) setDropTarget(null)
+                if (dropTarget === 'centre') setDropTarget(null)
               }}
               onDrop={(e) => {
                 e.preventDefault()
-                const id = e.dataTransfer.getData('text/plain') || dragId
-                dropOn(focus.id, id)
+                // Already on this wheel — dropping on the hub does not change parent.
+                clearDrag()
               }}
             />
           </foreignObject>
@@ -374,9 +430,8 @@ export function WheelCanvas({
       )}
 
       <p className="canvas-hint">
-        <strong>Add</strong> makes a circle · <strong>Home</strong> = top ·{' '}
-        <strong>Up</strong> = parent · Double-click a circle to open it · Drag to
-        nest
+        <strong>1</strong> sits at 12 o’clock · Drag a circle onto another (or
+        onto its number) to change order · Double-click to open
       </p>
     </div>
   )

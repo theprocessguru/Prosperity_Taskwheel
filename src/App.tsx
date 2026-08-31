@@ -42,7 +42,7 @@ function App({ userName, onLock }: AppProps) {
     addChild,
     addChildrenFromList,
     addRoot,
-    moveItem,
+    reorderSiblings,
     removeItem,
     cutToClipboard,
     copyToClipboard,
@@ -349,7 +349,7 @@ function App({ userName, onLock }: AppProps) {
               selectedId={selectedId}
               onSelect={select}
               onEnter={enter}
-              onMove={moveItem}
+              onReorder={reorderSiblings}
               onUp={goUp}
               canUp={canUp}
             />

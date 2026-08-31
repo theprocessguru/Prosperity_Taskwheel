@@ -396,6 +396,37 @@ export function useWheelStore() {
     [],
   )
 
+  /**
+   * Clock-order among siblings. Target’s current slot becomes the
+   * moving circle’s place (1 = 12 o’clock). Same parent throughout.
+   */
+  const reorderSiblings = useCallback((movingId: string, targetId: string) => {
+    setItems((prev) => {
+      const moving = getItem(prev, movingId)
+      const target = getItem(prev, targetId)
+      if (!moving || !target) return prev
+      if (moving.parentId !== target.parentId) return prev
+      if (movingId === targetId) return prev
+
+      const siblings = childrenOf(prev, moving.parentId)
+      const from = siblings.findIndex((s) => s.id === movingId)
+      const to = siblings.findIndex((s) => s.id === targetId)
+      if (from < 0 || to < 0 || from === to) return prev
+
+      const nextSibs = [...siblings]
+      const [item] = nextSibs.splice(from, 1)
+      nextSibs.splice(to, 0, item)
+
+      const reordered = nextSibs.map((s, order) => ({
+        ...s,
+        order,
+        updatedAt: stamp(),
+      }))
+      const ids = new Set(reordered.map((s) => s.id))
+      return [...prev.filter((i) => !ids.has(i.id)), ...reordered]
+    })
+  }, [])
+
   const setStatus = useCallback(
     (id: string, status: ItemStatus) => updateItem(id, { status }),
     [updateItem],
@@ -914,6 +945,7 @@ export function useWheelStore() {
     addRoot,
     removeItem,
     moveItem,
+    reorderSiblings,
     setStatus,
     advanceStatus,
     retreatStatus,
